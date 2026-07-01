@@ -1,0 +1,88 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class PongGame extends JPanel implements ActionListener, KeyListener {
+
+    int ballX = 300, ballY = 200, ballDX = 3, ballDY = 3;
+    int leftPaddleY = 150, rightPaddleY = 150;
+    int leftScore = 0, rightScore = 0;
+    Timer timer;
+
+    public PongGame() {
+        timer = new Timer(10, this);
+        timer.start();
+        addKeyListener(this);
+        setFocusable(true);
+    }
+
+    public void paintComponent(Graphics g) {
+        super.paintComponent(g);
+
+        g.setColor(Color.BLACK);
+        g.fillRect(0, 0, 600, 400);
+
+        g.setColor(Color.WHITE);
+        g.fillRect(20, leftPaddleY, 10, 80);
+        g.fillRect(570, rightPaddleY, 10, 80);
+        g.fillOval(ballX, ballY, 20, 20);
+
+        g.setFont(new Font("Arial", Font.BOLD, 20));
+        g.drawString(leftScore + " : " + rightScore, 270, 30);
+    }
+
+    public void actionPerformed(ActionEvent e) {
+        ballX += ballDX;
+        ballY += ballDY;
+
+        if (ballY <= 0 || ballY >= 380)
+            ballDY *= -1;
+
+        if (ballX <= 30 && ballY + 20 >= leftPaddleY && ballY <= leftPaddleY + 80)
+            ballDX *= -1;
+
+        if (ballX >= 550 && ballY + 20 >= rightPaddleY && ballY <= rightPaddleY + 80)
+            ballDX *= -1;
+
+        if (ballX < 0) {
+            rightScore++;
+            resetBall();
+        }
+
+        if (ballX > 600) {
+            leftScore++;
+            resetBall();
+        }
+
+        repaint();
+    }
+
+    void resetBall() {
+        ballX = 300;
+        ballY = 200;
+        ballDX *= -1;
+    }
+
+    public void keyPressed(KeyEvent e) {
+        switch (e.getKeyCode()) {
+            case KeyEvent.VK_W -> leftPaddleY -= 15;
+            case KeyEvent.VK_S -> leftPaddleY += 15;
+            case KeyEvent.VK_UP -> rightPaddleY -= 15;
+            case KeyEvent.VK_DOWN -> rightPaddleY += 15;
+        }
+    }
+
+    public void keyReleased(KeyEvent e) {}
+    public void keyTyped(KeyEvent e) {}
+
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Pong Game");
+        PongGame game = new PongGame();
+
+        frame.add(game);
+        frame.setSize(600, 400);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+        frame.setResizable(false);
+    }
+} 
